@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillSwap: free two-way learning for students</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef0ff;--surface:#fff;--ink:#1b1b3a;--muted:#5d5f86;--teach:#2f5bff;--learn:#ffb800;--line:#d5d8f5;--ok:#13805a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12122a;--surface:#1c1c3d;--ink:#f0f0ff;--muted:#a3a5d0;--teach:#7b98ff;--learn:#ffc933;--line:#34346b;--ok:#4cd6a0}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12122a;--surface:#1c1c3d;--ink:#f0f0ff;--muted:#a3a5d0;--teach:#7b98ff;--learn:#ffc933;--line:#34346b;--ok:#4cd6a0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,sans-serif;line-height:1.1;margin:0}
+main{max-width:720px;margin:0 auto;padding:20px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.logo{font:800 22px 'Bricolage Grotesque',sans-serif;display:flex;gap:2px}
+.logo i{font-style:normal;color:var(--teach)}.logo b{color:var(--learn)}
+.steps{display:flex;gap:6px;font-size:13px;color:var(--muted)}
+.steps span{padding:3px 10px;border-radius:99px;border:1px solid var(--line)}
+.steps .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h1{font-size:clamp(34px,8vw,56px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:28px;font-weight:700;margin-bottom:6px}
+.lead{color:var(--muted);max-width:52ch;margin:14px 0 24px}
+.swap{display:flex;align-items:center;gap:10px;margin:22px 0 8px;font:700 15px 'Bricolage Grotesque',sans-serif}
+.pill{padding:8px 16px;border-radius:99px}
+.pill.t{background:var(--teach);color:#fff}.pill.l{background:var(--learn);color:#1b1b3a}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+label.f{display:block;font-weight:600;margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:7px 14px;border-radius:99px;font:inherit;cursor:pointer}
+.chip.t.on{background:var(--teach);border-color:var(--teach);color:#fff}
+.chip.l.on{background:var(--learn);border-color:var(--learn);color:#1b1b3a}
+.chip.g.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+input[type=text],textarea{width:100%;font:inherit;padding:11px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teach);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);border:0;padding:13px 24px;border-radius:12px;font:700 16px 'Bricolage Grotesque',sans-serif;cursor:pointer;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-left:8px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.match{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center}
+.score{font:800 30px 'Bricolage Grotesque',sans-serif;text-align:right}
+.score small{display:block;font:400 12px Figtree,sans-serif;color:var(--muted)}
+.why{grid-column:1/-1;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.why b{color:var(--ok)}
+.name{font:700 20px 'Bricolage Grotesque',sans-serif}
+.bar{height:6px;border-radius:9px;background:var(--line);grid-column:1/-1;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,var(--teach),var(--learn))}
+.plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.plan{border-top:5px solid var(--teach)}.plan.b{border-top-color:var(--learn)}
+.plan ol{padding-left:20px;margin:8px 0}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--learn);padding-left:12px;margin-top:20px}
+.safe{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-top:26px}
+.hide{display:none}
+.toast{color:var(--ok);font-weight:600;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo" aria-label="SkillSwap"><i>Skill</i><b>Swap</b></div>
+<div class="steps" id="steps"></div>
+</header>
+
+<!-- 0 Welcome -->
+<section id="s0">
+<h1>You teach one thing. They teach another. Nobody pays.</h1>
+<div class="swap"><span class="pill t">I can teach math</span><span aria-hidden="true">⇄</span><span class="pill l">I want to learn English</span></div>
+<p class="lead">SkillSwap matches students with mirrored skills for free two-way tutoring, so no one feels like they owe a favor.</p>
+<button class="btn" onclick="go(1)">Create my profile</button>
+<div class="safe"><span>Swaps stay inside your school or club</span><span>No phone numbers or addresses shown</span><span>Report button on every profile</span></div>
+</section>
+
+<!-- 1 Profile -->
+<section id="s1" class="hide">
+<h2>Your profile</h2>
+<p class="lead" style="margin-top:0">Pick what you can teach and what you want to learn.</p>
+<div class="panel">
+<label class="f" for="nm">First name</label>
+<input type="text" id="nm" placeholder="e.g. Alex" maxlength="20">
+<label class="f">I can teach</label><div class="chips" id="teach"></div>
+<label class="f">I want to learn</label><div class="chips" id="learn"></div>
+<label class="f">I chat in</label><div class="chips" id="lang"></div>
+<label class="f">I’m free on</label><div class="chips" id="days"></div>
+</div>
+<button class="btn" id="toMatch" onclick="go(2)" disabled>Find my matches</button>
+<p class="toast" id="hint" style="color:var(--muted);font-weight:400">Add your name, one skill to teach and one to learn.</p>
+</section>
+
+<!-- 2 Matches -->
+<section id="s2" class="hide">
+<h2>Your best matches</h2>
+<p class="lead" style="margin-top:0">Scored by a simple rule you can read below: +2 each way for mirrored skills, +1 for a shared language, +1 for a shared free day.</p>
+<div id="list"></div>
+<button class="btn ghost" style="margin-left:0" onclick="go(1)">Edit profile</button>
+</section>
+
+<!-- 3 Swap -->
+<section id="s3" class="hide">
+<h2 id="swapTitle">Swap</h2>
+<div class="panel">
+<label class="f" for="msg">Your request</label>
+<textarea id="msg" rows="3"></textarea>
+<button class="btn ghost" style="margin-left:0" onclick="draft()">Help me word it</button>
+<button class="btn" onclick="accept()">Send request</button>
+<p class="toast hide" id="sent"></p>
+</div>
+<div id="plans" class="hide">
+<h3>Plan for your first 30 minutes</h3>
+<div class="plans" id="planBox"></div>
+<p class="note">Prototype preview: plans here are built from templates. In the full version an AI model writes them from the subject and level.</p>
+<button class="btn" onclick="go(4)">Session done, leave feedback</button>
+</div>
+</section>
+
+<!-- 4 Feedback -->
+<section id="s4" class="hide">
+<h2>How was the swap?</h2>
+<div class="panel">
+<div class="chips" id="fb"><button class="chip g" data-v="👍">👍 Helpful</button><button class="chip g" data-v="👌">👌 Okay</button><button class="chip g" data-v="👎">👎 Not for me</button></div>
+<label class="f" for="cm">One sentence (optional)</label>
+<input type="text" id="cm" maxlength="100">
+<button class="btn" onclick="done()">Save feedback</button>
+<p class="toast hide" id="thx">Thanks! Your feedback helps us suggest better matches.</p>
+</div>
+<button class="btn ghost" style="margin-left:0" onclick="go(2)">Back to matches</button>
+</section>
+</main>
+
+<script>
+var SUBJ=['Math','English','Physics','Chemistry','Coding','Biology','History','Drawing'];
+var LANG=['English','Russian','Kazakh'];
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var STU=[
+{n:'Aigerim',t:['English','Drawing'],l:['Math'],g:['English','Kazakh','Russian'],d:['Mon','Wed','Sat']},
+{n:'Dan',t:['Math','Physics'],l:['English','Coding'],g:['Russian','English'],d:['Tue','Thu','Sat']},
+{n:'Sofia',t:['Coding','Biology'],l:['Math','History'],g:['English'],d:['Mon','Fri','Sun']},
+{n:'Timur',t:['History','Chemistry'],l:['Physics','Drawing'],g:['Kazakh','Russian'],d:['Wed','Thu']},
+{n:'Maya',t:['English','Math'],l:['Coding','Chemistry'],g:['English','Russian'],d:['Tue','Sat','Sun']}];
+var me={n:'',t:[],l:[],g:[],d:[]},cur=null,fbv='';
+var $=function(i){return document.getElementById(i)};
+function chips(id,arr,cls,key){
+ var box=$(id);
+ arr.forEach(function(v){var b=document.createElement('button');b.className='chip '+cls;b.textContent=v;b.type='button';
+  b.onclick=function(){var a=me[key],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);b.classList.toggle('on');check()};box.appendChild(b)})}
+chips('teach',SUBJ,'t','t');chips('learn',SUBJ,'l','l');chips('lang',LANG,'g','g');chips('days',DAYS,'g','d');
+$('nm').oninput=check;
+function check(){me.n=$('nm').value.trim();var ok=me.n&&me.t.length&&me.l.length;$('toMatch').disabled=!ok;$('hint').style.display=ok?'none':'block'}
+function inter(a,b){return a.filter(function(x){return b.indexOf(x)>-1})}
+function score(s){
+ var a=inter(me.l,s.t),b=inter(s.l,me.t),g=inter(me.g,s.g),d=inter(me.d,s.d);
+ return{pts:(a.length?2:0)+(b.length?2:0)+(g.length?1:0)+(d.length?1:0),a:a,b:b,g:g,d:d,s:s}}
+function go(n){
+ for(var i=0;i<5;i++)$('s'+i).classList.toggle('hide',i!==n);
+ var names=['Start','Profile','Matches','Swap','Feedback'];
+ $('steps').innerHTML=n?names.slice(1).map(function(x,i){return'<span class="'+(i+1===n?'on':'')+'">'+x+'</span>'}).join(''):'';
+ if(n===2)render();window.scrollTo(0,0)}
+function render(){
+ var r=STU.map(score).sort(function(x,y){return y.pts-x.pts});
+ $('list').innerHTML=r.map(function(m,i){
+  var w=m.pts/6*100;
+  return'<div class="panel match"><div><div class="name">'+m.s.n+'</div></div><div class="score">'+Math.round(w)+'%<small>match</small></div>'
+  +'<div class="bar"><div style="width:'+w+'%"></div></div><div class="why">'
+  +(m.a.length?'<span><b>+2</b> teaches you '+m.a.join(', ')+'</span>':'')
+  +(m.b.length?'<span><b>+2</b> wants to learn '+m.b.join(', ')+' from you</span>':'')
+  +(m.g.length?'<span><b>+1</b> '+m.g[0]+'</span>':'')
+  +(m.d.length?'<span><b>+1</b> free '+m.d[0]+'</span>':'')
+  +(m.pts===0?'<span>No overlap yet</span>':'')+'</div>'
+  +'<div style="grid-column:1/-1"><button class="btn" onclick="open_('+STU.indexOf(m.s)+')">Propose a swap</button></div></div>'}).join('')}
+function open_(i){
+ cur=score(STU[i]);$('swapTitle').textContent='Swap with '+cur.s.n;
+ $('msg').value='';$('sent').classList.add('hide');$('plans').classList.add('hide');go(3)}
+function pick(a,b){return a.length?a[0]:b[0]}
+function draft(){
+ var give=pick(cur.b,me.t),get=pick(cur.a,me.l);
+ $('msg').value='Hi '+cur.s.n+'! I can help you with '+give+' and I’d love some help with '+get+'. Want to try a 30-minute swap this week?'}
+function accept(){
+ if(!$('msg').value.trim())draft();
+ var t=$('sent');t.textContent=cur.s.n+' accepted your swap. Here are your first-session plans.';t.classList.remove('hide');
+ var give=pick(cur.b,me.t),get=pick(cur.a,me.l);
+ $('planBox').innerHTML=plan(me.n||'You',give,cur.s.n,'')+plan(cur.s.n,get,me.n||'You','b');
+ $('plans').classList.remove('hide')}
+function plan(who,sub,to,c){
+ return'<div class="panel plan '+c+'"><h3>'+who+' teaches '+sub+'</h3><ol>'
+ +'<li>Ask '+to+' what they already know about '+sub+' (5 min).</li>'
+ +'<li>Pick one small topic and explain it with an example (10 min).</li>'
+ +'<li>Let '+to+' try a short exercise while you watch (10 min).</li>'
+ +'<li>Agree on one thing to practice before next time (5 min).</li></ol></div>'}
+document.querySelectorAll('#fb .chip').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('#fb .chip').forEach(function(x){x.classList.remove('on')});b.classList.add('on');fbv=b.dataset.v}});
+function done(){if(fbv)$('thx').classList.remove('hide')}
+go(0);
+</script>
+</body>
+</html>
